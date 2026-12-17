@@ -383,13 +383,13 @@ class BaseHandler:
         md = self.md
         treeprocessors = md.treeprocessors
         id_prefix = html_id and html_id + "--"
-        treeprocessors[HeadingShiftingTreeprocessor.name].shift_by = heading_level  # ty:ignore[unresolved-attribute]
-        treeprocessors[IdPrependingTreeprocessor.name].id_prefix = id_prefix  # ty:ignore[unresolved-attribute]
-        treeprocessors[ParagraphStrippingTreeprocessor.name].strip = strip_paragraph  # ty:ignore[unresolved-attribute]
+        treeprocessors[HeadingShiftingTreeprocessor.name].shift_by = heading_level  # ty:ignore[missing-attribute]
+        treeprocessors[IdPrependingTreeprocessor.name].id_prefix = id_prefix  # ty:ignore[missing-attribute]
+        treeprocessors[ParagraphStrippingTreeprocessor.name].strip = strip_paragraph  # ty:ignore[missing-attribute]
         if BacklinksTreeProcessor.name in treeprocessors:
-            treeprocessors[BacklinksTreeProcessor.name].initial_id = html_id  # ty:ignore[unresolved-attribute]
+            treeprocessors[BacklinksTreeProcessor.name].initial_id = html_id  # ty:ignore[missing-attribute]
         if autoref_hook and AutorefsInlineProcessor.name in md.inlinePatterns:
-            md.inlinePatterns[AutorefsInlineProcessor.name].hook = autoref_hook  # ty:ignore[unresolved-attribute]
+            md.inlinePatterns[AutorefsInlineProcessor.name].hook = autoref_hook  # ty:ignore[missing-attribute]
 
         try:
             with ExitStack() as stack:
@@ -401,13 +401,13 @@ class BaseHandler:
                         stack.enter_context(_prepend_code_ids(fences, id_prefix))
                 return Markup(md.convert(text))
         finally:
-            treeprocessors[HeadingShiftingTreeprocessor.name].shift_by = 0  # ty:ignore[unresolved-attribute]
-            treeprocessors[IdPrependingTreeprocessor.name].id_prefix = ""  # ty:ignore[unresolved-attribute]
-            treeprocessors[ParagraphStrippingTreeprocessor.name].strip = False  # ty:ignore[unresolved-attribute]
+            treeprocessors[HeadingShiftingTreeprocessor.name].shift_by = 0  # ty:ignore[missing-attribute]
+            treeprocessors[IdPrependingTreeprocessor.name].id_prefix = ""  # ty:ignore[missing-attribute]
+            treeprocessors[ParagraphStrippingTreeprocessor.name].strip = False  # ty:ignore[missing-attribute]
             if BacklinksTreeProcessor.name in treeprocessors:
-                treeprocessors[BacklinksTreeProcessor.name].initial_id = None  # ty:ignore[unresolved-attribute]
+                treeprocessors[BacklinksTreeProcessor.name].initial_id = None  # ty:ignore[missing-attribute]
             if AutorefsInlineProcessor.name in md.inlinePatterns:
-                md.inlinePatterns[AutorefsInlineProcessor.name].hook = None  # ty:ignore[unresolved-attribute]
+                md.inlinePatterns[AutorefsInlineProcessor.name].hook = None  # ty:ignore[missing-attribute]
             md.reset()
             _markdown_conversion_layer -= 1
 
@@ -514,7 +514,7 @@ class BaseHandler:
         # MkDocs adds its own (required) extension that's not part of the config. Propagate it.
         if "relpath" in md.treeprocessors:
             relpath = md.treeprocessors["relpath"]
-            new_relpath = type(relpath)(relpath.file, relpath.files, relpath.config)  # ty:ignore[unresolved-attribute,too-many-positional-arguments]
+            new_relpath = type(relpath)(relpath.file, relpath.files, relpath.config)  # ty:ignore[missing-attribute,too-many-positional-arguments]
             new_md.treeprocessors.register(new_relpath, "relpath", priority=0)
 
         self._md = new_md

@@ -134,7 +134,7 @@ class Highlighter(Highlight):
             options["md"] = md
         super().__init__(**options)
 
-    def highlight(  # ty:ignore[invalid-method-override]
+    def highlight(  # ty:ignore[incompatible-method-override]
         self,
         src: str,
         language: str | None = None,
@@ -293,7 +293,7 @@ class _HeadingReportingTreeprocessor(Treeprocessor):
 
     def run(self, root: Element) -> None:
         """Record all heading elements encountered in the document."""
-        permalink_class = self.md.treeprocessors["toc"].permalink_class  # ty:ignore[unresolved-attribute]
+        permalink_class = self.md.treeprocessors["toc"].permalink_class  # ty:ignore[missing-attribute]
         for el in root.iter():
             if self.regex.fullmatch(el.tag):
                 el = copy.copy(el)  # noqa: PLW2901

@@ -82,7 +82,7 @@ def test_extended_templates(tmp_path: Path, plugin: MkdocstringsPlugin) -> None:
         tmp_path: Temporary folder.
         plugin: Instance of our plugin.
     """
-    handler = plugin._handlers.get_handler("python")  # ty:ignore[unresolved-attribute]
+    handler = plugin._handlers.get_handler("python")  # ty:ignore[missing-union-attribute]
 
     # monkeypatch Jinja env search path
     search_paths = [
@@ -137,7 +137,7 @@ def test_nested_autodoc(ext_markdown: Markdown) -> None:
     )
     assert 'id="tests.fixtures.nesting.Class"' in output
     assert 'id="tests.fixtures.nesting.Class.method"' in output
-    assert ext_markdown.toc_tokens == [  # ty:ignore[unresolved-attribute]
+    assert ext_markdown.toc_tokens == [
         {
             "level": 1,
             "id": "tests.fixtures.nesting.Class",
@@ -180,7 +180,7 @@ def test_code_ids_are_prefixed(
             },
         },
     )
-    handler = plugin._handlers.get_handler("python")  # ty:ignore[unresolved-attribute]
+    handler = plugin._handlers.get_handler("python")  # ty:ignore[missing-union-attribute]
     handler._md = md
     highlighter = Highlighter(md)
     code = "print('<a id=\"literal\"> & text')"
@@ -215,7 +215,7 @@ def test_code_id_prefixing_preserves_raw_html(plugin: MkdocstringsPlugin) -> Non
         extensions=["toc", "pymdownx.highlight", "pymdownx.superfences", MkdocstringsInnerExtension([])],
         extension_configs={"pymdownx.highlight": {"anchor_linenums": True}},
     )
-    handler = plugin._handlers.get_handler("python")  # ty:ignore[unresolved-attribute]
+    handler = plugin._handlers.get_handler("python")  # ty:ignore[missing-union-attribute]
     handler._md = md
     markdown = dedent(
         """
@@ -259,7 +259,7 @@ def test_code_without_generated_ids_stays_without_ids(
         extensions=["toc", MkdocstringsInnerExtension([]), "pymdownx.highlight", "pymdownx.superfences"],
         extension_configs={"pymdownx.highlight": settings},
     )
-    handler = plugin._handlers.get_handler("python")  # ty:ignore[unresolved-attribute]
+    handler = plugin._handlers.get_handler("python")  # ty:ignore[missing-union-attribute]
     handler._md = md
 
     # A fence or highlight call can request line numbers without enabling line IDs.

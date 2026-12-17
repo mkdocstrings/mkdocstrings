@@ -217,7 +217,7 @@ class MkdocstringsPlugin(BasePlugin[PluginConfig]):
     @event_priority(50)  # Early, before autorefs' starts applying cross-refs and collecting backlinks.
     def _on_env_load_inventories(self, env: Environment, config: MkDocsConfig, *args: Any, **kwargs: Any) -> None:  # noqa: ARG002
         if self.plugin_enabled and self._handlers:
-            register = config.plugins["autorefs"].register_url  # ty:ignore[unresolved-attribute]
+            register = config.plugins["autorefs"].register_url  # ty:ignore[missing-attribute]
             for identifier, url in self._handlers._yield_inventory_items():
                 register(identifier, url)
 
@@ -269,7 +269,7 @@ class MkdocstringsPlugin(BasePlugin[PluginConfig]):
 
         return env
 
-    on_env = CombinedEvent(_on_env_load_inventories, _on_env_add_css, _on_env_write_inventory, _on_env_apply_backlinks)
+    on_env = CombinedEvent(_on_env_load_inventories, _on_env_add_css, _on_env_write_inventory, _on_env_apply_backlinks)  # ty:ignore[invalid-argument-type]
     """Extra actions that need to happen after all Markdown-to-HTML page rendering.
 
     Hook for the [`on_env` event](https://www.mkdocs.org/user-guide/plugins/#on_env).

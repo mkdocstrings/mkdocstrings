@@ -319,7 +319,7 @@ class _HeadingsPostProcessor(Treeprocessor):
 
 class _TocLabelsTreeProcessor(Treeprocessor):
     def run(self, root: Element) -> None:  # noqa: ARG002
-        self._override_toc_labels(self.md.toc_tokens)  # ty:ignore[unresolved-attribute]
+        self._override_toc_labels(self.md.toc_tokens)  # ty:ignore[invalid-argument-type]
 
     def _override_toc_labels(self, tokens: list[dict[str, Any]]) -> None:
         for token in tokens:
