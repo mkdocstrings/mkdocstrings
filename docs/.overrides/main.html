@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 
+{% block outdated %}
+  {# Mike appends the deployed version to site_url. #}
+  {% if config.site_url[-4:] == "/dev" or config.site_url[-5:] == "/dev/" %}
+    You are viewing documentation for an <strong>unreleased version</strong>.
+  {% else %}
+    You are not viewing documentation for the <strong>latest stable release</strong>.
+  {% endif %}
+  <a href="{{ '../' ~ base_url }}"><strong>Go to the latest release.</strong></a>
+{% endblock %}
+
 {% block announce %}
   <strong>⚠️ mkdocstrings is in maintenance mode!
     <a href="https://pawamoy.github.io/posts/sunsetting-the-sponsorware-strategy/">blog post</a>

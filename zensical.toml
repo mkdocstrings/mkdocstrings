@@ -2,13 +2,13 @@
 site_name = "mkdocstrings"
 site_description = "Automatic documentation from sources, for MkDocs."
 site_author = "Timothée Mazzucotelli"
-site_url = "https://mkdocstrings.github.io/mkdocstrings"
+site_url = "https://mkdocstrings.github.io/"
 repo_url = "https://github.com/mkdocstrings/mkdocstrings"
 repo_name = "mkdocstrings/mkdocstrings"
 edit_uri = "edit/main/docs/"
 copyright = "Copyright &copy; 2019 Timothée Mazzucotelli"
-extra_css = ["css/apidocs.css"]
-extra_javascript = ["js/feedback.js"]
+extra_css = ["assets/css/apidocs.css"]
+extra_javascript = ["assets/js/feedback.js"]
 nav = [
   { "Home" = [
     { "Overview" = "index.md" },
@@ -50,6 +50,7 @@ nav = [
 [project.theme]
 logo = "logo.svg"
 custom_dir = "docs/.overrides"
+favicon = "assets/img/favicon.svg"
 language = "en"
 features = [
     "announce.dismiss",
@@ -99,8 +100,12 @@ toggle.name = "Switch to system preference"
 logo = "material/currency-sign"
 
 # ----------------------------------------------------------------------------
-# Social configuration
+# Extra configuration
 # ----------------------------------------------------------------------------
+[project.extra.version]
+provider = "mike"
+default = "latest"
+
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
 link = "https://github.com/pawamoy"
@@ -182,6 +187,22 @@ configurations = [{targets.include = ["reference/api.md"]}]
 # ----------------------------------------------------------------------------
 # Plugins configuration
 # ----------------------------------------------------------------------------
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+Usage = ["index.md"]
+API = ["reference/api.md"]
+
+[project.plugins.minify]
+minify_html = true
+minify_js = true
+minify_css = true
+minify_inline_js = true
+minify_inline_css = true
+js_files = ["assets/js/feedback.js"]
+css_files = ["assets/css/apidocs.css"]
+
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["src"]
 inventories = [
@@ -213,3 +234,8 @@ show_symbol_type_toc = true
 signature_crossrefs = true
 summary = true
 unwrap_annotated = true
+
+[project.plugins.optimize]
+optimize_png = false
+
+[project.plugins.privacy]

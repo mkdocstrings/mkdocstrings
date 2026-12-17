@@ -46,7 +46,7 @@ python = ["mkdocstrings-python>=1.16.2"]
 [project.urls]
 Homepage = "https://mkdocstrings.github.io"
 Documentation = "https://mkdocstrings.github.io"
-Changelog = "https://mkdocstrings.github.io/changelog"
+Changelog = "https://mkdocstrings.github.io/latest/changelog/"
 Repository = "https://github.com/mkdocstrings/mkdocstrings"
 Issues = "https://github.com/mkdocstrings/mkdocstrings/issues"
 Discussions = "https://github.com/mkdocstrings/mkdocstrings/discussions"
@@ -86,7 +86,6 @@ data = [
 [dependency-groups]
 maintain = [
     "git-changelog>=2.5",
-    "twine>=5.1",
     "yore>=0.3.3",
 ]
 ci = [
@@ -104,11 +103,12 @@ ci = [
     "zizmor>=1.0",
 ]
  docs = [
-    "ghp-import>=2.1",
     "markdown-callouts>=0.4",
     "markdown-exec>=1.8",
+    # Zensical requires its compatible Mike fork until native versioning is available.
+    "mike @ git+https://github.com/squidfunk/mike.git@2d4ad799442f4592db8ad53b179bfb33db8c69ac",
     "mkdocstrings[python]>=0.29",
-    "zensical>=0.0.21",
+    "zensical>=0.1",
 ]
 
 [tool.uv]
