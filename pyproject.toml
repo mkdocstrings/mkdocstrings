@@ -41,7 +41,7 @@ dependencies = [
 [project.optional-dependencies]
 crystal = ["mkdocstrings-crystal>=0.3.4"]
 python-legacy = ["mkdocstrings-python-legacy>=0.2.1"]
-python = ["mkdocstrings-python>=1.16.2"]
+python = ["mkdocstrings-python>=2.0.11"]
 
 [project.urls]
 Homepage = "https://mkdocstrings.github.io"
