@@ -239,3 +239,7 @@ unwrap_annotated = true
 optimize_png = false
 
 [project.plugins.privacy]
+assets_exclude = [
+    "img.shields.io/*",
+    "github.com/*/workflows/*/badge.svg",
+]

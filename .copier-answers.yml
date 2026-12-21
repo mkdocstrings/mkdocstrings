@@ -1,9 +1,10 @@
 # Changes here will be overwritten by Copier.
-_commit: 1.16.2
+_commit: 1.17.1
 _src_path: gh:pawamoy/copier-uv
 author_email: dev@pawamoy.fr
 author_fullname: Timothée Mazzucotelli
 author_username: pawamoy
+ci_cross_platform: true
 copyright_date: '2019'
 copyright_holder: Timothée Mazzucotelli
 copyright_holder_email: dev@pawamoy.fr
