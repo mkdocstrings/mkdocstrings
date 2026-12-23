@@ -62,6 +62,9 @@ if TYPE_CHECKING:
 
 _logger = get_logger("mkdocstrings")
 
+_INVENTORY_DOWNLOAD_TIMEOUT = 30
+"""Maximum number of seconds to wait for inventory downloads before skipping the pending ones."""
+
 CollectorItem = Any
 """The type of the item returned by the `collect` method of a handler."""
 HandlerConfig = Any
@@ -675,12 +678,21 @@ class Handlers:
     def _yield_inventory_items(self) -> Iterator[tuple[str, str]]:
         if self._inv_futures:
             _logger.debug("Waiting for %s inventory download(s)", len(self._inv_futures))
-            futures.wait(self._inv_futures, timeout=30)
+            _, pending = futures.wait(self._inv_futures, timeout=_INVENTORY_DOWNLOAD_TIMEOUT)
+            for future in pending:
+                _logger.warning(
+                    "Inventory download timed out after %s seconds, skipping it: %s",
+                    _INVENTORY_DOWNLOAD_TIMEOUT,
+                    self._inv_futures[future][1],
+                )
+                future.cancel()
             # Reversed order so that pages from first futures take precedence:
             for fut, (handler, url, conf) in reversed(self._inv_futures.items()):
+                if fut in pending:
+                    continue
                 try:
                     yield from handler.load_inventory(BytesIO(fut.result()), url, **conf)
-                except Exception as error:  # noqa: BLE001,PERF203
+                except Exception as error:  # noqa: BLE001
                     _logger.error("Couldn't load inventory %s through handler '%s': %s", url, handler.name, error)  # noqa: TRY400
             self._inv_futures = {}
 
