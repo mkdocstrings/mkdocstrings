@@ -21,6 +21,8 @@
 from __future__ import annotations
 
 import re
+import threading
+import uuid
 from html import escape, unescape
 from textwrap import dedent
 from typing import TYPE_CHECKING
@@ -30,7 +32,9 @@ from dirty_equals import IsStr
 from jinja2.exceptions import TemplateNotFound
 from markdown import Markdown
 
+import mkdocstrings._internal.handlers.base as base_module
 from mkdocstrings import Highlighter, MkdocstringsInnerExtension
+from mkdocstrings._internal.inventory import Inventory, InventoryItem
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -347,3 +351,76 @@ def test_nested_autodoc_code_ids(ext_markdown: Markdown) -> None:
     for target in re.findall(r' href="#([^"]+)"', output):
         if "--" in target:
             assert target in code_ids
+
+
+def test_yield_inventory_items_skips_pending_downloads_after_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Assert that inventory downloads still pending after the wait timeout are skipped, not awaited forever."""
+    release = threading.Event()
+
+    def never_finishes(*_args: object, **_kwargs: object) -> None:
+        # Simulate a server that accepts the connection but never sends a byte.
+        release.wait(timeout=60)
+
+    monkeypatch.setattr(base_module, "_download_url_with_gz", never_finishes)
+    monkeypatch.setattr(base_module, "_INVENTORY_DOWNLOAD_TIMEOUT", 0.2)
+    handlers = base_module.Handlers(
+        theme="material",
+        default="python",
+        inventory_project="test",
+        handlers_config={"python": {"inventories": [{"url": f"https://example.com/hangs-{uuid.uuid4()}.inv"}]}},
+        tool_config=None,
+    )
+    handlers._download_inventories()
+    items: list = []
+    thread = threading.Thread(target=lambda: items.extend(handlers._yield_inventory_items()))
+    thread.start()
+    try:
+        thread.join(timeout=10)
+        assert not thread.is_alive(), (
+            "_yield_inventory_items ignored the wait timeout and blocked forever on the pending download"
+        )
+        assert items == []
+    finally:
+        release.set()
+        thread.join(timeout=10)
+
+
+def test_yield_inventory_items_yields_completed_and_skips_pending_downloads(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Assert that downloads finishing within the wait timeout still yield while pending ones are skipped."""
+    release = threading.Event()
+
+    def download(url: str, *_args: object, **_kwargs: object) -> bytes:
+        if "good" in url:
+            inventory = Inventory([InventoryItem(name="completed.path", domain="py", role="obj", uri="page_url")])
+            return inventory.format_sphinx()
+        # Simulate a server that accepts the connection but never sends a byte.
+        release.wait(timeout=60)
+        raise AssertionError("unreachable")
+
+    monkeypatch.setattr(base_module, "_download_url_with_gz", download)
+    monkeypatch.setattr(base_module, "_INVENTORY_DOWNLOAD_TIMEOUT", 0.2)
+    handlers = base_module.Handlers(
+        theme="material",
+        default="python",
+        inventory_project="test",
+        handlers_config={
+            "python": {
+                "inventories": [
+                    {"url": f"https://example.com/good-{uuid.uuid4()}.inv"},
+                    {"url": f"https://example.com/hangs-{uuid.uuid4()}.inv"},
+                ],
+            },
+        },
+        tool_config=None,
+    )
+    handlers._download_inventories()
+    items: list = []
+    thread = threading.Thread(target=lambda: items.extend(handlers._yield_inventory_items()))
+    thread.start()
+    try:
+        thread.join(timeout=10)
+        assert not thread.is_alive(), "_yield_inventory_items blocked forever on the pending download"
+        assert [identifier for identifier, _url in items] == ["completed.path"]
+    finally:
+        release.set()
+        thread.join(timeout=10)
